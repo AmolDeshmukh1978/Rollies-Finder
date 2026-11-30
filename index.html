@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ROLLIE'S combo finder</title>
+<meta name="description" content="Type what you're shooting and get the best ROLLIE'S camera + lens + film combos.">
+<style>
+:root{--bg:#fafaf8;--card:#fff;--text:#1b1a18;--dim:#6b675f;--line:#e4e1da;--accent:#e89a00;--accent2:#fcad0e;--good:#1f7a3a;--goodbg:#e6f4ea}
+@media (prefers-color-scheme:dark){:root{--bg:#121110;--card:#1c1b19;--text:#ece8e0;--dim:#a39e94;--line:#34312c;--good:#7fd497;--goodbg:#1f3326}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans",sans-serif}
+main{max-width:680px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:26px;margin:6px 0 4px;letter-spacing:.01em}
+.sub{color:var(--dim);margin:0 0 20px}
+h2{font-size:19px;margin:28px 0 10px}
+label{display:block;font-size:13px;font-weight:600;color:var(--dim);margin:0 0 6px}
+input[type=text],select{width:100%;font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px}
+input[type=text]:focus,select:focus{outline:2px solid var(--accent2);border-color:transparent}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+@media (max-width:420px){.grid{grid-template-columns:1fr}}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+button{font:inherit;font-weight:700;border-radius:12px;min-height:48px;padding:0 22px;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--text)}
+button.primary{background:var(--accent2);border-color:var(--accent2);color:#1a1408;flex:1 1 180px}
+.hint{color:var(--dim);margin-top:14px}
+.status{color:var(--dim);font-size:14px;margin:0 0 12px}
+ol{list-style:none;margin:0;padding:0}
+li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 10px;display:flex;gap:12px}
+.n{font-weight:700;color:var(--dim);min-width:22px}
+.t{font-weight:700}
+.d{color:var(--dim);font-size:14px;margin-top:4px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;border:1px solid var(--line);color:var(--dim)}
+.tag.dev{background:var(--goodbg);color:var(--good);border-color:transparent}
+.note{color:var(--dim);font-size:13px;margin-top:14px}
+footer{color:var(--dim);font-size:13px;margin-top:32px;border-top:1px solid var(--line);padding-top:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>ROLLIE'S combo finder</h1>
+<p class="sub">Type what you're shooting, or pick the details, then tap Search for the top 10 camera + lens + film combos.</p>
+
+<label for="q">What are you shooting, and in what conditions?</label>
+<input type="text" id="q" placeholder="e.g. my dog in the park at golden hour" autocomplete="off" enterkeyhint="search">
+<div class="grid">
+ <div><label for="subj">Subject</label><select id="subj"></select></div>
+ <div><label for="light">Light</label><select id="light"></select></div>
+ <div><label for="mood">Mood</label><select id="mood"></select></div>
+ <div><label for="frame">Framing</label><select id="frame"></select></div>
+</div>
+<div class="btns"><button class="primary" id="search" type="button">Search</button><button id="clear" type="button">Clear</button></div>
+<p class="hint" id="hint">Type what you have in mind and/or set the dropdowns, then tap Search (or press Enter in the text box). Results only change when you search.</p>
+
+<section id="out" hidden>
+ <h2 id="outh">Your top 10 combos</h2>
+ <p class="status" id="status"></p>
+ <ol id="list"></ol>
+ <p class="note">Dev pick means the developer or a published review suggested it, with the source named. My pick means I matched it from each film's stated or likely look, so try it first. Dropdowns override what the text box picks up.</p>
+</section>
+
+<footer>Uses only the 13 bodies, 17 lenses and 100 film stocks confirmed in ROLLIE'S (from the app's public PHOTO PARADE gallery, developer replies and ads, Nov 2026). Looks marked (dev) are the developer's words; other looks are inferred from the stock each film appears to be modelled on. Unofficial fan-made helper, not affiliated with ROLLIE'S.</footer>
+</main>
+<script>
+"use strict";
+const FILMS=[["Amber 200",200,"CN","warm 90s colour (dev)","GSKFLY","wr",320],["Vivid 100",100,"CN","bold, vivid skies, sea and greens (dev)","LYCS","v",181],["Porcelain 400",400,"CN","warm, soft skin tones (dev)","PIKGF","wn",151],["Charcoal 400",400,"BW","grainy, deep B&W (dev notes/review)","BSP","bm",138],["Emerald 400",400,"CN","cool, green-leaning everyday colour","SLK","nr",116],["Chrome 50",50,"SL","deep skies and greens (dev)","LC","v",84],["Reportage 400",400,"BW","classic grainy reportage B&W","BSNP","bm",74],["Asphalt 400",400,"BW","high-contrast street B&W","BS","bm",66],["Candlelight 800",800,"CN","warm portrait colour for lower light","PNGI","w",61],["Tungsten 800",800,"CI","night, teal & orange cine look (dev)","NMS","cm",56],["Carnival 50",50,"CN","loud, highly saturated colour","LY","v",52],["Graphite 400",400,"BW","clean, fine-grain B&W","BPL","bn",46],["Cine 400D",400,"CI","daylight cinema colour","MLSG","cn",43],["Cine 50D",50,"CI","clean daylight cinema colour","MLY","cn",39],["Nightfall 500T",500,"CI","tungsten cinema stock for night/indoor","NMI","cm",36],["X-Process",200,"SP","shifted, high-contrast cross-process colour","X","dv",36],["Redscale",200,"SP","red/orange redscale cast","X","dw",36],["Pastel 400",400,"CN","soft highlights (dev)","PYCK","p",34],["Blush 160",160,"CN","soft, low-contrast portrait colour","PGI","pn",30],["Violet Shift",400,"SP","purple/violet colour shift","XL","d",29],["Summit 100",100,"SL","saturated landscape slide","LC","v",28],["Picnic 400",400,"CN","warm, everyday consumer colour","KSFY","wr",27],["Ember 200",200,"SP","high-contrast, grainy, strong halation","XS","dm",26],["Clarity 100",100,"SL","sharper, cleaner colour (dev)","LFP","n",26],["Expired",200,"SP","faded, unpredictable colour","XK","dr",26],["Instant Mono",800,"IN","instant black & white","BIK","bd",25],["Backlot 250D",250,"CI","daylight cinema colour","MLG","c",25],["Meadow 200",200,"CN","natural, slightly cool colour","LS","n",24],["Lifelike 100",100,"CN","natural, true-to-life colour","PFL","n",23],["Apricot 100",100,"CN","warm colour for strong sun","GPY","w",20],["Fern 400",400,"CN","everyday Fuji colour","SLK","n",19],["Instant Bright",800,"IN","bright instant colour","KIX","vd",18],["Newsprint 400",400,"BW","crisp B&W","BS","b",18],["Azure 100",100,"SL","bright slide colour, strong blues","LY","v",18],["Blaze 100",100,"SL","very saturated slide","LCY","v",18],["Butter 200",200,"CN","warm, budget-film colour","GSK","wr",18],["Riviera 200",200,"CN","vintage consumer colour","SLG","r",17],["Instant Fade",640,"IN","deliberately soft and faded (dev)","KIX","dpr",16],["Marmalade 400",400,"CN","saturated, warm lomo colour","SYK","wv",15],["Reversal 100D",100,"SL","clean daylight reversal colour","ML","cn",14],["Petal 50",50,"SL","extreme saturation","CL","v",14],["Postcard 200",200,"CN","bright, punchy consumer colour","LSY","vr",14],["Instant Edge",50,"IN","instant B&W with rough edges","BPX","bd",14],["Grit 1600",1600,"CN","grainy high-speed colour","NSI","mr",14],["Instant Canvas",150,"IN","dreamy, muted instant colour","XPF","dpr",14],["Eclipse 80",80,"BW","contrasty B&W","BL","bm",13],["Infrachrome",400,"SP","false-colour infrared, foliage turns red/pink","XL","d",12],["Rosewater 160",160,"CN","soft, natural portrait colour","PIK","pn",11],["Archive 64",64,"SL","rich, classic slide colour","SLY","rv",11],["Snowleaf 400",400,"BW","B&W infrared, glowing foliage","BLX","bd",11],["Remix 100",100,"SL","slide colour, often cross-processed","XYL","dv",11],["Honey 100",100,"CN","aerial colour negative","LG","w",10],["Gunmetal 400",400,"SP","muted, desaturated urban colour","SM","mc",10],["Glacier 400",400,"CN","vintage consumer colour","SK","r",10],["Ochre 25",25,"SL","fine, rich classic slide colour","LS","rw",10],["Soundstage 200T",200,"CI","tungsten cinema colour","MIN","c",10],["Mica 400",400,"BW","modern fine-grain B&W","BP","b",9],["Instant Peel",100,"IN","peel-apart instant colour","PIX","dr",9],["Studio 160",160,"CN","studio portrait colour","PI","n",9],["Multiplex 500T",500,"CI","older tungsten cinema stock","NM","cm",9],["Chalk 400",400,"CN","everyday consumer colour","SK","n",8],["Prism 100",100,"SL","clean, cool slide colour","LYC","v",8],["Olive 160T",160,"CI","cinema colour, tungsten","MI","c",8],["Needle 50",50,"BW","very fine-grain B&W","BLP","b",8],["Cobblestone 400",400,"BW","grainy, vintage B&W","BS","br",8],["Steel 400",400,"BW","B&W","BS","b",8],["Phantom 750",750,"BW","B&W infrared","BXL","bd",8],["Mercury 100",100,"BW","fine-grain B&W","BLP","b",7],["Midnight 3200",3200,"BW","very grainy low-light B&W","BN","bm",7],["Lithograph 80",80,"BW","orthochromatic B&W","BPL","br",7],["Nitrate 80",80,"BW","cinematic, contrasty B&W","BPM","bcr",7],["Satin 100",100,"SL","soft slide colour, gentle skin","PC","p",6],["Denim 400",400,"CN","vintage consumer colour","SK","r",6],["Feather 25",25,"BW","ultra-fine-grain B&W","BL","b",6],["Matinee 250",250,"BW","cinema B&W","BMS","bc",5],["Punch 400",400,"SL","fast, punchy slide colour","LS","v",5],["Rust 500",500,"CN","vintage, muted colour","SXG","rm",5],["Bohemia 100",100,"BW","classic B&W","BL","br",5],["Parchment 100",100,"BW","vintage B&W","BP","br",5],["Heirloom 200",200,"SL","classic slide colour","SL","r",4],["Lamplight 1600",1600,"CN","high-speed natural colour","NIK","n",4],["Heritage 100",100,"BW","classic B&W","BL","b",4],["Nocturne 1600",1600,"BW","fast, grainy B&W","BN","bm",4],["Thunder 3200",3200,"BW","very fast, grainy B&W","BN","bm",4],["Stillwater 100",100,"BW","very fine-grain B&W","BL","b",3],["Sunday 125",125,"BW","old-family-album B&W","BK","br",3],["Evergreen 800",800,"CN","high-speed everyday colour","NIS","n",3],["Whisper 32",32,"BW","ultra-fine-grain B&W","BLP","b",3],["Razor 25",25,"BW","ultra-sharp, contrasty B&W","BL","b",3],["Linen 100",100,"SL","bright consumer slide colour","LY","v",3],["Pewter 125",125,"BW","classic medium-speed B&W","BPL","b",3],["Cream 400",400,"BW","smooth chromogenic B&W","BP","b",2],["Homespun 400",400,"BW","B&W","BS","b",2],["Halo 50",50,"BW","fine-grain B&W","BP","b",2],["Silk 400",400,"BW","smooth chromogenic B&W","BPS","b",2],["Fifties 125",125,"BW","1950s-era B&W","BPS","br",1],["Argent 200",200,"BW","B&W slide","BL","b",1],["Magenta 800",800,"CN","saturated low-light colour","NS","vm",1],["Horizon 200",200,"BW","extended-red B&W, near-infrared","BXL","bd",1],["Marble 100",100,"BW","clean, fine-grain B&W","BPL","b",1]];
+const BODIES=["Classic S","Pro SLR","Medium 645","Box 6×9","Square TLR","Half Frame","Half Frame Single","Pocket 110","Disposable","Instant Square","Instant Wide","Toy Plastic","Pinhole"];
+const BODY_NOTE={"Classic S":"everyday 35mm feel","Pro SLR":"cleanest, sharpest base","Medium 645":"medium-format 5:4 frame","Box 6×9":"old box-camera character","Square TLR":"square 1:1 frame","Half Frame":"two shots side by side","Half Frame Single":"tall 3:4 frames","Pocket 110":"small-format snapshot look","Disposable":"throwaway-camera look","Instant Square":"square instant print, soft","Instant Wide":"wide instant print","Toy Plastic":"soft toy-camera look","Pinhole":"pinhole softness"};
+const LENSES=["28mm f2.8","35mm f2","50mm f1.4","85mm f1.8","135mm f2.8","35-70mm f3.5","28-85mm f3.5","70-210mm f4","Macro 60","Tilt-Shift","Sweet Spot 50","Anamorphic","Thorium 50","Soft-Focus","Cyclone 58","Vortex 85","Fisheye 8mm"];
+const LENS_NOTE={"28mm f2.8":"wide for scenes and groups","35mm f2":"natural everyday wide","50mm f1.4":"fast lens for dim light, no distortion","85mm f1.8":"flattering portrait lens","135mm f2.8":"tele for distant subjects","35-70mm f3.5":"flexible zoom","28-85mm f3.5":"travel zoom","70-210mm f4":"tele zoom for candids from afar","Macro 60":"close-up lens","Tilt-Shift":"miniature-style focus","Sweet Spot 50":"sharp centre, blurred edges","Anamorphic":"widescreen cine look","Thorium 50":"warm vintage 50mm","Soft-Focus":"dreamy glow","Cyclone 58":"swirly background blur","Vortex 85":"swirly portrait blur","Fisheye 8mm":"extreme curved wide"};
+const SUBJECTS={
+portrait:{label:"Portrait / people",ft:"P",lens:{"85mm f1.8":3,"50mm f1.4":2,"135mm f2.8":1,"Soft-Focus":1,"Vortex 85":1},body:{"Pro SLR":2,"Medium 645":2,"Half Frame Single":1,"Instant Wide":1}},
+pets:{label:"Pets",ft:"K",lens:{"50mm f1.4":2,"85mm f1.8":2,"70-210mm f4":2,"35mm f2":1},body:{"Pro SLR":2,"Classic S":1,"Half Frame":1}},
+kids:{label:"Kids / family",ft:"K",lens:{"35mm f2":2,"50mm f1.4":2,"85mm f1.8":1},body:{"Half Frame":2,"Classic S":1,"Instant Wide":1,"Disposable":1}},
+street:{label:"Street",ft:"S",lens:{"35mm f2":3,"28mm f2.8":2,"35-70mm f3.5":1},body:{"Classic S":2,"Half Frame":2,"Half Frame Single":1,"Pocket 110":1}},
+landscape:{label:"Landscape / nature",ft:"L",lens:{"28mm f2.8":3,"28-85mm f3.5":1,"Tilt-Shift":1},body:{"Pro SLR":2,"Medium 645":2,"Box 6×9":1,"Classic S":1}},
+travel:{label:"Travel",ft:"LS",lens:{"28-85mm f3.5":2,"28mm f2.8":2,"35mm f2":2},body:{"Classic S":2,"Half Frame":2}},
+food:{label:"Food / café",ft:"F",lens:{"Macro 60":3,"50mm f1.4":2},body:{"Pro SLR":2,"Instant Square":2,"Square TLR":1}},
+architecture:{label:"Architecture",ft:"LS",lens:{"28mm f2.8":3,"Tilt-Shift":3,"Fisheye 8mm":1},body:{"Pro SLR":2,"Medium 645":2}},
+nightcity:{label:"Night city / neon",ft:"NS",lens:{"50mm f1.4":2,"35mm f2":2,"Anamorphic":2},body:{"Pro SLR":2,"Classic S":1,"Half Frame":1}},
+flowers:{label:"Flowers / details",ft:"C",lens:{"Macro 60":3,"Sweet Spot 50":1,"50mm f1.4":1},body:{"Pro SLR":2,"Square TLR":1}},
+beach:{label:"Beach / summer",ft:"Y",lens:{"28mm f2.8":2,"35mm f2":2},body:{"Classic S":2,"Disposable":2,"Half Frame":1}},
+party:{label:"Friends / party",ft:"KI",lens:{"35mm f2":2,"28mm f2.8":2},body:{"Disposable":2,"Instant Wide":2,"Half Frame":1,"Instant Square":1}}};
+const LIGHTS={sun:"Bright sun",overcast:"Overcast",golden:"Golden hour / sunset",indoor:"Indoor / window light",night:"Low light / night",rain:"Rain / fog",snow:"Snow"};
+const MOODS={
+natural:{label:"Natural",code:"n",lens:{},body:{"Pro SLR":1}},
+warm:{label:"Warm",code:"w",lens:{"Thorium 50":1},body:{}},
+pastel:{label:"Pastel / soft",code:"p",lens:{"Soft-Focus":1},body:{}},
+vivid:{label:"Vivid",code:"v",lens:{},body:{"Pro SLR":1}},
+moody:{label:"Moody",code:"m",lens:{},body:{}},
+bw:{label:"Black & white",code:"b",lens:{},body:{"Square TLR":1,"Pro SLR":1}},
+retro:{label:"Vintage / retro",code:"r",lens:{"Thorium 50":1,"Cyclone 58":1},body:{"Classic S":1,"Pocket 110":1,"Disposable":1,"Box 6×9":1}},
+cine:{label:"Cinematic",code:"c",lens:{"Anamorphic":2},body:{}},
+lofi:{label:"Dreamy / lo-fi",code:"d",lens:{"Soft-Focus":1,"Sweet Spot 50":1},body:{"Toy Plastic":2,"Pinhole":1,"Instant Square":1}}};
+const FRAMES={
+wide:{label:"Wide",lens:{"28mm f2.8":3,"28-85mm f3.5":1,"35mm f2":1,"Fisheye 8mm":1}},
+normal:{label:"Normal",lens:{"50mm f1.4":3,"35mm f2":2,"Thorium 50":1,"Sweet Spot 50":1}},
+close:{label:"Close-up",lens:{"Macro 60":3,"50mm f1.4":1}},
+tele:{label:"Telephoto",lens:{"135mm f2.8":3,"70-210mm f4":3,"85mm f1.8":2}}};
+const DEV=[
+{b:"Pro SLR",l:"50mm f1.4",f:"Porcelain 400",why:"Dev's indoor portrait and indoor pet combo: warm skin tones",src:"Dev reply, Google Play & App Store",subj:["portrait","pets"],light:["indoor"],mood:["warm","natural"]},
+{b:"",l:"85mm f1.8",f:"Pastel 400",why:"Dev's outdoor portrait and outdoor pet combo: soft highlights",src:"Dev reply, Google Play",subj:["portrait","pets","kids"],light:["sun","overcast"],mood:["pastel"]},
+{b:"",l:"85mm f1.8",f:"Porcelain 400",why:"Dev: soft, warm skin for portraits",src:"Dev reply, Google Play",subj:["portrait"],light:[],mood:["warm"]},
+{b:"Toy Plastic",l:"",f:"Charcoal 400",why:"Dev calls it a lovely portrait pick",src:"Dev reply, Google Play",subj:["portrait"],light:[],mood:["bw","retro","lofi"]},
+{b:"",l:"28mm f2.8",f:"Vivid 100",why:"Dev's landscape and street combo: vivid skies, sea, greens",src:"Dev reply, Google Play & App Store",subj:["landscape","travel","street","beach"],light:["sun"],mood:["vivid"]},
+{b:"",l:"28mm f2.8",f:"Chrome 50",why:"Dev: skies and greens come out deep",src:"Dev reply, Google Play",subj:["landscape"],light:["sun"],mood:["vivid"]},
+{b:"Half Frame",l:"",f:"Meadow 200",why:"Used in dev ads for mountains, waterfalls, alpine trails",src:"Dev ad",subj:["landscape","travel"],light:["sun","overcast"],mood:["natural"]},
+{b:"Classic S",l:"35mm f2",f:"Vivid 100",why:"Blue skies, sea, green trees on sunny trips",src:"Sponsored review, Superchart",subj:["travel","beach","landscape"],light:["sun"],mood:["vivid"]},
+{b:"Classic S",l:"28mm f2.8",f:"Vivid 100",why:"Tree-lined autumn walks, fitting the family in",src:"Sponsored review, Superchart",subj:["landscape","kids","travel"],light:[],mood:["vivid"]},
+{b:"Classic S",l:"28mm f2.8",f:"Pastel 400",why:"Dev's safest everyday combo",src:"Dev reply, Google Play",subj:["street","travel","kids","party"],light:[],mood:["pastel","natural"]},
+{b:"Half Frame",l:"35mm f2",f:"Porcelain 400",why:"Dev: soft, emotional everyday mood",src:"Dev reply, Google Play",subj:["street","kids","portrait"],light:["indoor"],mood:["warm"]},
+{b:"Half Frame",l:"35mm f2",f:"Amber 200",why:"Warm 90s look; also suggested for kids on warm afternoons",src:"Dev reply + Superchart review",subj:["street","kids","food"],light:["golden"],mood:["warm","retro"]},
+{b:"Half Frame",l:"",f:"Amber 200",why:"Dev ads: alleys, trams, busy streets, sky from a plane window",src:"Dev ad + reply",subj:["street","travel"],light:["sun","golden"],mood:["warm","retro"]},
+{b:"Half Frame",l:"",f:"Riviera 200",why:"Dev ad: city streets, café terraces, sunset windows",src:"Dev ad",subj:["street","travel","architecture","food"],light:["golden"],mood:["retro"]},
+{b:"Half Frame",l:"",f:"Tungsten 800",why:"Dev ads: carousel lights, neon arcades, snowy night streets",src:"Dev ad + reply",subj:["nightcity"],light:["night","snow"],mood:["cine","moody"]},
+{b:"",l:"",f:"Tungsten 800",why:"Dev's pick for a teal & orange cine look",src:"Dev reply, Google Play",subj:["nightcity"],light:["night"],mood:["cine"]},
+{b:"Pro SLR",l:"Macro 60",f:"Amber 200",why:"Dev's baking combo: close-ups, golden bread tones",src:"Dev reply, Google Play",subj:["food"],light:["indoor"],mood:["warm"]},
+{b:"",l:"",f:"Porcelain 400",why:"Dev: bright, soft desserts and cream",src:"Dev reply, Google Play",subj:["food"],light:["indoor"],mood:["pastel","warm"]},
+{b:"Half Frame",l:"",f:"Porcelain 400",why:"Dev ads: sunsets, golden waves, and window light at home",src:"Dev ad",subj:["landscape","beach","portrait","kids"],light:["golden","indoor"],mood:["warm"]},
+{b:"Half Frame",l:"",f:"Candlelight 800",why:"Dev ad: friends at dusk, golden-hour beach",src:"Dev ad",subj:["party","portrait"],light:["golden","night"],mood:["warm"]},
+{b:"Half Frame",l:"",f:"Charcoal 400",why:"Dev ad: snowy streets, subway rides, misty forest",src:"Dev ad",subj:["street","landscape"],light:["overcast","snow","rain"],mood:["bw","moody"]},
+{b:"Half Frame",l:"50mm f1.4",f:"Charcoal 400",why:"Grainy, deep B&W snapshots",src:"Sponsored review, Superchart",subj:["portrait","kids"],light:[],mood:["bw"]},
+{b:"Half Frame",l:"",f:"Pastel 400",why:"Dev ads: spring blossom, turquoise beaches, colourful towns",src:"Dev ad",subj:["beach","flowers","travel"],light:["sun"],mood:["pastel"]},
+{b:"",l:"70-210mm f4",f:"Pastel 400",why:"Dev: people outdoors from a distance",src:"Dev reply, Google Play",subj:["portrait","pets","kids"],light:["sun"],mood:["pastel"]},
+{b:"Pro SLR",l:"28mm f2.8",f:"Clarity 100",why:"Dev's sharpest, cleanest combo",src:"Dev reply, Google Play",subj:["landscape","architecture","food"],light:["sun","overcast"],mood:["natural"]}];
+const KW=[
+{cat:"subj",val:"nightcity",words:["neon","night city","city at night","city lights","nightlife"]},
+{cat:"subj",val:"pets",words:["dog","puppy","cat","kitten","pet","yorkie","puppies","kitties","mouse","mice","rabbit","bunny","bunnies","hamster","bird","horse","geese","goose","sheep","fish"]},
+{cat:"subj",val:"kids",words:["kid","child","baby","son","daughter","toddler","family","families","children","babies","boy","girl","grandchildren","teen","teenager"]},
+{cat:"subj",val:"food",words:["food","meal","coffee","cake","dinner","lunch","breakfast","baking","bread","dessert","cafe","café","restaurant","drink","pastry","pastries","berries","cherries","pizza","sushi","tea","brunch","cookies","loaves","loaf"]},
+{cat:"subj",val:"flowers",words:["flower","blossom","insect","macro","plant","leaf","leaves","detail","butterfly","butterflies","bee","bug"]},
+{cat:"subj",val:"architecture",words:["building","architecture","church","cathedral","bridge","tower","skyline","interior design","facade","castle","monument","museum"]},
+{cat:"subj",val:"beach",words:["beach","seaside","pool","coast","surf"]},
+{cat:"subj",val:"party",words:["party","friends","wedding","birthday","concert","celebration","gig","parties","festival"]},
+{cat:"subj",val:"portrait",words:["portrait","face","wife","girlfriend","boyfriend","husband","selfie","person","people","model","couple","man","men","woman","women","lady","ladies","guy","mum","mom","dad","grandma","grandpa"]},
+{cat:"subj",val:"street",words:["street","city","alley","market","urban","town","subway","tube","cities","crowd","shop"]},
+{cat:"subj",val:"landscape",words:["landscape","mountain","hill","lake","sea","ocean","forest","park","countryside","view","nature","sky","skies","garden","river","field","valley","waterfall","woods","tree","trees"]},
+{cat:"subj",val:"travel",words:["travel","trip","holiday","vacation","tour"]},
+{cat:"light",val:"golden",words:["golden","sunset","sunrise","dusk","dawn","evening sun"]},
+{cat:"light",val:"night",words:["night","dark","low light","dim","candle","bar","pub","club","evening"]},
+{cat:"light",val:"rain",words:["rain","fog","mist","foggy","misty","drizzle","storm"]},
+{cat:"light",val:"snow",words:["snow","winter","ice","frost"]},
+{cat:"light",val:"indoor",words:["indoor","inside","home","room","window","kitchen","office","house","lounge"]},
+{cat:"light",val:"overcast",words:["overcast","cloud","grey","gray","dull"]},
+{cat:"light",val:"sun",words:["sunny","bright","midday","noon","sun","summer day","daylight"]},
+{cat:"mood",val:"bw",words:["black and white","black & white","b&w","bw","mono","monochrome"]},
+{cat:"mood",val:"cine",words:["cinematic","movie","cine","film still"]},
+{cat:"mood",val:"retro",words:["vintage","retro","90s","80s","70s","old","nostalgic","classic"]},
+{cat:"mood",val:"pastel",words:["pastel","soft","airy","gentle"]},
+{cat:"mood",val:"lofi",words:["dreamy","lofi","lo-fi","toy","experimental","weird","grungy"]},
+{cat:"mood",val:"vivid",words:["vivid","colourful","colorful","punchy","saturated","vibrant"]},
+{cat:"mood",val:"moody",words:["moody","dramatic","gloomy","dark mood"]},
+{cat:"mood",val:"warm",words:["warm","cosy","cozy"]},
+{cat:"mood",val:"natural",words:["natural","realistic","true colour","true color","clean","sharp"]},
+{cat:"frame",val:"close",words:["close-up","close up","closeup","up close"]},
+{cat:"frame",val:"tele",words:["far away","distance","zoom","telephoto","from afar"]},
+{cat:"frame",val:"wide",words:["wide","group","whole scene","panorama"]}];
+
+function esc(s){return s.replace(/[.*+?^${}()|[\]\\&]/g,"\\$&")}
+function parse(text){
+  const t=" "+text.toLowerCase()+" ";const r={subj:"",light:"",mood:"",frame:""};
+  for(const k of KW){if(r[k.cat])continue;
+    if(k.words.some(w=>new RegExp("[^a-z]"+esc(w)+"(s|es)?[^a-z]","i").test(t)))r[k.cat]=k.val;}
+  return r;
+}
+function isoScore(iso,light,group,name){
+  const t=/\d+T$/.test(name)||name==="Tungsten 800";
+  switch(light){
+    case "sun":return iso<=100?3:iso<=200?2:iso<=400?0:-3;
+    case "overcast":return iso>=400&&iso<=800?3:iso>=200?1:-1;
+    case "golden":return iso>=100&&iso<=400?2:iso>400?1:0;
+    case "indoor":return iso>=800?3:iso>=400?2:iso>=200?0:-3;
+    case "night":return (iso>=1600?5:iso>=800?4:iso>=500?3:iso>=400?0:-6)+(t?2:0)+(group==="IN"?-2:0);
+    case "rain":return iso>=400&&iso<=800?2:iso>800?1:-1;
+    case "snow":return iso>=100&&iso<=400?1:iso>800?-1:0;
+    default:return 0;}
+}
+function compute(S,Lt,Md,Fr){
+  const anything=!!(S||Lt||Md||Fr);
+  const sj=S?SUBJECTS[S]:null,md=Md?MOODS[Md]:null,fr=Fr?FRAMES[Fr]:null;
+  const devFor=(b,l,f)=>DEV.find(p=>p.f===f&&(p.b===""||p.b===b)&&(p.l===""||p.l===l)&&(!anything||(S&&p.subj.includes(S))||(Lt&&p.light.includes(Lt))||(Md&&p.mood.includes(Md))));
+  const lensScore=l=>{let s=0;if(sj)s+=sj.lens[l]||0;if(fr)s+=(fr.lens[l]||0)*1.2;if(md)s+=md.lens[l]||0;
+    if(Lt==="night"||Lt==="indoor")s+=l==="50mm f1.4"?2:(l==="85mm f1.8"||l==="35mm f2")?1:l.includes("-")?-1:0;
+    if(!sj&&!fr&&!md)s+=(l==="28mm f2.8"||l==="35mm f2")?1:0;return s;};
+  const bodyScore=(b,g)=>{let s=0;if(sj)s+=sj.body[b]||0;if(md)s+=md.body[b]||0;if(Lt==="night"&&b==="Pro SLR")s+=1;
+    if(g==="IN"&&(b==="Instant Square"||b==="Instant Wide"))s+=1.5;if(!sj&&!md)s+=(b==="Classic S"||b==="Pro SLR"||b==="Half Frame")?1:0;return s;};
+  const filmScore=f=>{const [name,iso,group,,tags,moods,parade]=f;let s=Math.log10(parade+1)*0.6;
+    if(sj)for(const ch of sj.ft)if(tags.includes(ch))s+=2.5;
+    if(Lt){s+=isoScore(iso,Lt,group,name);
+      if(Lt==="golden"&&(tags.includes("G")||moods.includes("w")))s+=2;
+      if(Lt==="indoor"&&tags.includes("I"))s+=1.5;
+      if(Lt==="night"&&tags.includes("N"))s+=2;
+      if(Lt==="rain"&&(moods.includes("m")||moods.includes("b")))s+=2;
+      if(Lt==="snow"&&(moods.includes("n")||moods.includes("b")||moods.includes("v")))s+=1;}
+    if(md){if(moods.includes(md.code))s+=5;else if(Md==="bw")s-=8;if(Md!=="bw"&&group==="BW")s-=4;}
+    else if(group==="BW")s-=1.5;
+    if(group==="SP"&&Md!=="lofi")s-=1.5;return s;};
+  const all=[];
+  FILMS.forEach((f,fi)=>{const fs=filmScore(f);for(const b of BODIES){const bs=bodyScore(b,f[2]);for(const l of LENSES){const dev=devFor(b,l,f[0]);all.push({b,l,f:fi,score:fs+bs+lensScore(l)+(dev?4:0),dev});}}});
+  all.sort((a,z)=>z.score-a.score);
+  const out=[],fc={},bc={},lc={};
+  for(const r of all){if((fc[r.f]||0)>=2||(bc[r.b]||0)>=4||(lc[r.l]||0)>=5)continue;
+    fc[r.f]=(fc[r.f]||0)+1;bc[r.b]=(bc[r.b]||0)+1;lc[r.l]=(lc[r.l]||0)+1;out.push(r);if(out.length>=10)break;}
+  return {out,anything};
+}
+function isoNote(iso,Lt){
+  if(Lt==="night")return iso>=800?`ISO ${iso} copes with low light`:`ISO ${iso}, keep still in low light`;
+  if(Lt==="indoor")return iso>=400?`ISO ${iso} suits indoor light`:`ISO ${iso}, best by a bright window`;
+  if(Lt==="sun")return iso<=200?`low ISO ${iso} for bright sun`:`ISO ${iso}`;
+  return `ISO ${iso}`;
+}
+const $=id=>document.getElementById(id);
+function fill(id,entries,anyLabel){const s=$(id);s.innerHTML="";const o=document.createElement("option");o.value="";o.textContent=anyLabel;s.appendChild(o);
+  for(const [v,l] of entries){const x=document.createElement("option");x.value=v;x.textContent=l;s.appendChild(x);}}
+fill("subj",Object.entries(SUBJECTS).map(([k,v])=>[k,v.label]),"From my text / any");
+fill("light",Object.entries(LIGHTS),"From my text / any");
+fill("mood",Object.entries(MOODS).map(([k,v])=>[k,v.label]),"From my text / any");
+fill("frame",Object.entries(FRAMES).map(([k,v])=>[k,v.label]),"From my text / any");
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+function search(){
+  const p=parse($("q").value);
+  const S=$("subj").value||p.subj,Lt=$("light").value||p.light,Md=$("mood").value||p.mood,Fr=$("frame").value||p.frame;
+  const {out,anything}=compute(S,Lt,Md,Fr);
+  const chosen=[S?SUBJECTS[S].label:"",Lt?LIGHTS[Lt]:"",Md?MOODS[Md].label:"",Fr?FRAMES[Fr].label:""].filter(Boolean);
+  const understood=[p.subj?SUBJECTS[p.subj].label:"",p.light?LIGHTS[p.light]:"",p.mood?MOODS[p.mood].label:"",p.frame?FRAMES[p.frame].label:""].filter(Boolean);
+  $("outh").textContent=anything?"Your top 10 combos":"Good starting combos";
+  $("status").textContent=anything?`Searching for: ${chosen.join(" · ")}${understood.length?` (from your text: ${understood.join(" · ")})`:""}`:"Nothing recognised, so these are good all-round starting combos. Try adding a subject, light or mood.";
+  const list=$("list");list.innerHTML="";
+  out.forEach((r,i)=>{const f=FILMS[r.f];const li=el("li");li.appendChild(el("div","n",String(i+1)));const box=el("div");
+    box.appendChild(el("div","t",`${r.b} + ${r.l} + ${f[0]}`));
+    const detail=r.dev?`${r.dev.why}. ${isoNote(f[1],Lt)}.`:`${f[3].charAt(0).toUpperCase()+f[3].slice(1)}; ${LENS_NOTE[r.l]}; ${BODY_NOTE[r.b]}. ${isoNote(f[1],Lt)}.`;
+    box.appendChild(el("div","d",detail));
+    const tags=el("div","tags");tags.appendChild(el("span","tag",`ISO ${f[1]}`));
+    if(r.dev){tags.appendChild(el("span","tag dev","Dev pick"));tags.appendChild(el("span","tag",r.dev.src));}else tags.appendChild(el("span","tag","My pick"));
+    box.appendChild(tags);li.appendChild(box);list.appendChild(li);});
+  $("out").hidden=false;$("hint").hidden=true;
+  $("out").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function clearAll(){$("q").value="";for(const id of ["subj","light","mood","frame"])$(id).value="";$("out").hidden=true;$("hint").hidden=false;$("list").innerHTML="";}
+$("search").addEventListener("click",search);
+$("clear").addEventListener("click",clearAll);
+$("q").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();$("q").blur();search();}});
+</script>
+</body>
+</html>
